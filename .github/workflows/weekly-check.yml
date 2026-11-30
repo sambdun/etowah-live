@@ -1,0 +1,32 @@
+name: Weekly site check
+
+on:
+  schedule:
+    - cron: "0 13 * * 1"   # Mondays 13:00 UTC (8 AM Eastern in winter, 9 AM in summer)
+  workflow_dispatch: {}     # "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the site and its data sources
+        id: check
+        continue-on-error: true
+        run: python tools/check_site.py
+      - name: Save the result (docs/status.json)
+        run: |
+          git config user.name "etowah-live-check"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/status.json
+          git commit -m "Weekly check: $(python -c 'import json;print(json.load(open("docs/status.json"))["summary"])')" || echo "no change"
+          git push
+      - name: Fail (and email) if a check failed
+        if: steps.check.outcome != 'success'
+        run: exit 1

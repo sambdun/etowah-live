@@ -1,0 +1,46 @@
+{
+  "site": "Etowah Live",
+  "url": "https://sambdun.github.io/etowah-live/",
+  "checked": "2026-11-30T21:07:55+00:00",
+  "ok": true,
+  "summary": "All checks passed",
+  "checks": [
+    {
+      "name": "Website",
+      "ok": true,
+      "detail": "page and 4/4 files load"
+    },
+    {
+      "name": "USGS live readings",
+      "ok": true,
+      "detail": "25 of 25 gauges reported in the last 6 hours"
+    },
+    {
+      "name": "USGS 7-day history",
+      "ok": true,
+      "detail": "668 flow readings in 7 days at the home gauge"
+    },
+    {
+      "name": "USGS flow statistics",
+      "ok": true,
+      "detail": "366 days of flow statistics (needed for normal / above / below)"
+    },
+    {
+      "name": "NOAA flood stages",
+      "ok": true,
+      "detail": "3 of 3 sampled NOAA flood gauges answered"
+    },
+    {
+      "name": "Army Corps lake target",
+      "ok": true,
+      "detail": "Lake Allatoona target curve: 7 daily values"
+    }
+  ],
+  "history": [
+    {
+      "checked": "2026-11-30T21:07:55+00:00",
+      "ok": true,
+      "summary": "All checks passed"
+    }
+  ]
+}
