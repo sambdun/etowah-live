@@ -26,6 +26,21 @@
 </header>
 
 <main class="wrap">
+  <section class="cover" aria-label="Etowah River photos">
+    <div class="slides" id="slides">
+      <img class="slide on" src="photos/winter-river.jpg" srcset="photos/winter-river-sm.jpg 720w, photos/winter-river.jpg 1200w" sizes="(max-width: 760px) 100vw, 1200px" alt="Snow on the rocks along a clear green stretch of river" style="object-position: 50% 55%">
+      <img class="slide" src="photos/shoals.jpg" srcset="photos/shoals-sm.jpg 720w, photos/shoals.jpg 1200w" sizes="(max-width: 760px) 100vw, 1200px" alt="Water pouring over a wide rocky shoal under a winter sky" style="object-position: 50% 62%" loading="lazy">
+      <img class="slide" src="photos/fly-fishing.jpg" srcset="photos/fly-fishing-sm.jpg 720w, photos/fly-fishing.jpg 1200w" sizes="(max-width: 760px) 100vw, 1200px" alt="A fly fisher wading the river through spring trees" style="object-position: 40% 62%" loading="lazy">
+      <img class="slide" src="photos/dwarf-iris.jpg" srcset="photos/dwarf-iris-sm.jpg 720w, photos/dwarf-iris.jpg 1200w" sizes="(max-width: 760px) 100vw, 1200px" alt="Dwarf crested iris blooming in moss" style="object-position: 50% 40%" loading="lazy">
+    </div>
+    <div class="cover-text">
+      <p class="cover-kicker">Etowah River Basin · North Georgia</p>
+      <p class="cover-title">Etowah Live</p>
+      <p class="cover-sub">River flow, water quality, rain and Lake Allatoona, straight from the gauges.</p>
+    </div>
+    <div class="dots" id="dots" role="group" aria-label="Choose a photo"></div>
+  </section>
+
   <section class="overview" aria-label="Basin summary">
     <div class="ov-lead">
       <p class="eyebrow">Basin right now</p>
@@ -90,5 +105,6 @@
 </footer>
 <script src="data.js"></script>
 <script src="app.js"></script>
+<script src="cover.js"></script>
 </body>
 </html>
