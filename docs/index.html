@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Etowah Live</title>
+<meta name="description" content="Live river flow, water quality, rainfall and lake levels across the Etowah River basin, from USGS and the National Weather Service.">
+<meta name="theme-color" content="#f2eee5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10171b" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="./" aria-label="Etowah Live home">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--sage-deep)"/><path d="M4 21c4-1 5-6 9-6s5 5 9 5 4-4 6-5" fill="none" stroke="var(--paper)" stroke-width="2.6" stroke-linecap="round"/><path d="M4 26c4-1 5-4 9-4s5 3 9 3 4-2 6-3" fill="none" stroke="var(--paper)" stroke-opacity=".55" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span class="brand-text"><b>Etowah Live</b><small>Etowah River Basin · HUC 03150104</small></span>
+    </a>
+    <div class="live" id="live" aria-live="polite"><span class="pulse"></span><span id="liveText">Connecting to USGS…</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="overview" aria-label="Basin summary">
+    <div class="ov-lead">
+      <p class="eyebrow">Basin right now</p>
+      <h1 id="headline">Loading the latest readings…</h1>
+      <p class="lede" id="lede"></p>
+    </div>
+    <dl class="ov-figs" id="ovFigs"></dl>
+  </section>
+
+  <section class="hero" aria-label="Map and station detail">
+    <figure class="map-card card">
+      <div class="map-head">
+        <h2>Stations</h2>
+        <p class="hint">Tap a station for details. Color shows flow compared with normal for today's date.</p>
+      </div>
+      <div class="map-wrap"><svg id="map" role="img" aria-label="Map of the Etowah River basin with live station markers"></svg><div class="tip" id="mapTip" hidden></div></div>
+      <figcaption class="legend" id="mapLegend"></figcaption>
+    </figure>
+    <article class="detail card" id="detail" aria-live="polite"></article>
+  </section>
+
+  <section class="block" aria-labelledby="h-river">
+    <div class="block-head"><h2 id="h-river">Down the river</h2><p>Main-stem gauges from GA 136 above Dawsonville down to Rome, upstream first.</p></div>
+    <div class="table-wrap card"><table class="river" id="riverTable"></table></div>
+  </section>
+
+  <section class="block grid-3" aria-label="Water quality, lake and rain">
+    <div>
+      <div class="block-head"><h2>Water quality</h2><p>Continuous sensors, latest reading and 7 days.</p></div>
+      <div class="wq" id="wq"></div>
+    </div>
+    <div>
+      <div class="block-head"><h2>Lake Allatoona</h2><p>Pool elevation at the dam.</p></div>
+      <div class="card lake" id="lake"></div>
+      <div class="block-head" style="margin-top:22px"><h2>Rainfall</h2><p>USGS rain gauges in the basin.</p></div>
+      <div class="card rain" id="rain"></div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h-trib">
+    <div class="block-head"><h2 id="h-trib">Tributaries</h2><p>Creeks feeding the Etowah and Lake Allatoona.</p></div>
+    <div class="table-wrap card"><table class="river" id="tribTable"></table></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div>
+      <p class="gift">Made for Brooke, with thanks for all the time you give the river and the county. Merry Christmas 2026.</p>
+      <p class="fine">Readings refresh about every 10 minutes. Recent USGS data are provisional and may be revised. Flow classes compare the current reading with USGS daily-mean percentiles for today's date over each gauge's period of record, so short storm peaks can read higher than the day as a whole. Below Allatoona Dam, flow mostly follows Corps of Engineers releases. Charts plot hourly averages ending on the latest reading. Turbidity and dissolved-oxygen labels are a reading guide, not regulatory standards. Rain readings that no other gauge confirms (usually gauge maintenance) are left out of totals.</p>
+    </div>
+    <div>
+      <p class="src-h">Data sources</p>
+      <ul class="src">
+        <li><a href="https://waterdata.usgs.gov/" target="_blank" rel="noopener">USGS Water Data for the Nation</a> (real-time readings, daily statistics)</li>
+        <li><a href="https://water.noaa.gov/" target="_blank" rel="noopener">NOAA National Water Prediction Service</a> (flood stages, forecasts)</li>
+        <li>Basin and stream lines: USGS NHDPlus High Resolution, HU4 0315</li>
+      </ul>
+    </div>
+  </div>
+</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
