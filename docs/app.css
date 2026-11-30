@@ -216,3 +216,6 @@ table.river { width: 100%; border-collapse: collapse; font-size: 14px; }
   .brand-text small { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .live.ok .pulse { animation: none; } }
+
+.foot .help { color: var(--ink); font-size: 13px; }
+.foot .help a { color: var(--river); font-weight: 600; overflow-wrap: anywhere; }
