@@ -1,7 +1,7 @@
 {
   "site": "Etowah Live",
   "url": "https://sambdun.github.io/etowah-live/",
-  "checked": "2026-11-30T21:07:55+00:00",
+  "checked": "2026-12-08T02:49:53+00:00",
   "ok": true,
   "summary": "All checks passed",
   "checks": [
@@ -18,7 +18,7 @@
     {
       "name": "USGS 7-day history",
       "ok": true,
-      "detail": "668 flow readings in 7 days at the home gauge"
+      "detail": "669 flow readings in 7 days at the home gauge"
     },
     {
       "name": "USGS flow statistics",
@@ -37,6 +37,11 @@
     }
   ],
   "history": [
+    {
+      "checked": "2026-12-08T02:49:53+00:00",
+      "ok": true,
+      "summary": "All checks passed"
+    },
     {
       "checked": "2026-11-30T21:07:55+00:00",
       "ok": true,
