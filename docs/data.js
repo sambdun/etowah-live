@@ -3,7 +3,7 @@
    A port of the original Python server, so the site can be hosted as static files (GitHub Pages).
    Stations: edit STATIONS below. Exposes window.EtowahData.snapshot(). */
 (() => {
-  const USGS = "https://api.waterdata.usgs.gov/ogcapi/v0/collections";
+  const USGS = "https://api.waterdata.usgs.gov/ogcapi/v1/collections";
   const NWPS = "https://api.water.noaa.gov/nwps/v1/gauges";
   const STAT = "https://waterservices.usgs.gov/nwis/stat/";
   const CWMS = "https://cwms-data.usace.army.mil/cwms-data";
@@ -144,7 +144,16 @@
     try { const c = JSON.parse(localStorage.getItem(STATS_KEY) || "null"); if (c && c.day === today.iso && Object.keys(c.stats).length) return c.stats; } catch (e) {}
     const flowIds = [...MAIN_STEM, ...TRIBUTARIES].filter((s) => !s.noflow).map((s) => s.id);
     const stats = {};
-    await Promise.all(flowIds.map(async (sid) => {  // one site per request: a site without stats fails a multi-site request
+    // First choice: this site's own copy (docs/stats/MM.json, rebuilt monthly by tools/build_stats.py), ~17 KB.
+    let built = null;
+    try {
+      const month = await get(`stats/${String(today.m).padStart(2, "0")}.json`, null, { tries: 2 });
+      built = true;
+      for (const [sid, days] of Object.entries(month)) if (days[today.d]) stats[sid] = days[today.d];
+    } catch (e) {}
+    // Fallback: the live USGS statistics service (slow, ~15 s per gauge), only for gauges missing from the copy.
+    const missing = built ? [] : flowIds.filter((sid) => !stats[sid]);
+    await Promise.all(missing.map(async (sid) => {  // one site per request: a site without stats fails a multi-site request
       let text;
       try { text = await get(STAT, { format: "rdb", sites: sid, statReportType: "daily", statTypeCd: "all", parameterCd: "00060" }, { tries: 2, text: true, accept: "text/plain" }); }
       catch (e) { return; }
@@ -176,8 +185,9 @@
   }
 
   async function nwsGauge(lid) {
-    const [g, sf] = await Promise.all([get(`${NWPS}/${lid}`), get(`${NWPS}/${lid}/stageflow`)]);
-    const fc = ((sf.forecast || {}).data) || [];
+    // /stageflow/forecast is the forecast alone (~200 bytes when empty); /stageflow adds ~450 KB of observations we don't use.
+    const [g, sf] = await Promise.all([get(`${NWPS}/${lid}`), get(`${NWPS}/${lid}/stageflow/forecast`)]);
+    const fc = (sf && sf.data) || [];
     const cats = ((g.flood || {}).categories) || {};
     const status = g.status || {};
     const categories = {};
@@ -192,7 +202,7 @@
   }
 
   // ---- the snapshot ------------------------------------------------------------------------------------------
-  async function snapshot() {
+  async function snapshot(onPartial) {
     const t0 = Date.now(), errors = [];
     const bySite = {};
     for (const s of ALL) bySite[s.id] = Object.assign({}, s, { latest: {}, series: {} });
@@ -276,9 +286,8 @@
       if (site.flow_class && site.regulated) site.flow_class.basis = "24h-mean";
     }
 
-    await nwsP;
-    const guide = await guideP;
-    return {
+    const pack = (guide, partial) => ({
+      partial,
       lake_guide: guide,
       generated: new Date().toISOString().replace(/\.\d+Z$/, "+00:00"),
       home: HOME,
@@ -286,10 +295,14 @@
       tributaries: TRIBUTARIES.map((s) => s.id),
       lake: LAKE.id,
       params: PARAMS,
-      sites: bySite,
-      errors,
+      sites: partial ? Object.fromEntries(Object.entries(bySite).map(([k, v]) => [k, Object.assign({}, v)])) : bySite,
+      errors: errors.slice(),
       took_s: round((Date.now() - t0) / 1000, 1),
-    };
+    });
+    // USGS readings are ready: let the page draw them now, then add NOAA flood data and the Corps lake target.
+    if (onPartial) try { onPartial(pack(null, true)); } catch (e) {}
+    await nwsP;
+    return pack(await guideP, false);
   }
 
   window.EtowahData = { snapshot };

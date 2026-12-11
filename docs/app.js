@@ -368,8 +368,14 @@
     loading = true;
     if (!snap) $("#liveText").textContent = "Gathering the latest readings…";
     try {
-      const s = await window.EtowahData.snapshot();
-      if (Object.values(s.sites).filter((x) => Object.keys(x.latest).length).length <= 5) throw new Error("no data");
+      const enough = (x) => Object.values(x.sites).filter((v) => Object.keys(v.latest).length).length > 5;
+      const s = await window.EtowahData.snapshot((p) => {
+        // River readings arrive first; until NOAA and the Corps answer, keep showing their last known values.
+        if (!enough(p)) return;
+        if (snap) { p.lake_guide = snap.lake_guide; for (const [id, v] of Object.entries(p.sites)) if (snap.sites[id] && snap.sites[id].nws) v.nws = snap.sites[id].nws; }
+        snap = p; renderAll();
+      });
+      if (!enough(s)) throw new Error("no data");
       snap = s; renderAll();
       try { localStorage.setItem(SNAP_KEY, JSON.stringify(s)); } catch (e) {}
     } catch (e) {

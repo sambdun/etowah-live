@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://sambdun.github.io/etowah-live/"
-USGS = "https://api.waterdata.usgs.gov/ogcapi/v0/collections"
+USGS = "https://api.waterdata.usgs.gov/ogcapi/v1/collections"
 STATUS = os.path.join(ROOT, "docs", "status.json")
 UA = "EtowahLive-check/1.0"
 NOW = datetime.now(timezone.utc)
@@ -69,17 +69,21 @@ def usgs_week():
 
 
 def usgs_stats():
-    text = get("https://waterservices.usgs.gov/nwis/stat/", {"format": "rdb", "sites": HOME, "statReportType": "daily",
-                                                              "statTypeCd": "all", "parameterCd": "00060"}, accept="text/plain")
-    rows = [l for l in text.splitlines() if l and not l.startswith("#")]
-    return len(rows) > 300, f"{max(0, len(rows) - 2)} days of flow statistics (needed for normal / above / below)"
+    # The page reads its own copy (docs/stats, rebuilt monthly from the USGS statistics service by build_stats.py).
+    # Older than 60 days means the monthly rebuild has been failing.
+    b = json.loads(get(SITE + "stats/built.json", accept="*/*"))
+    month = json.loads(get(SITE + f"stats/{NOW:%m}.json", accept="*/*"))
+    age = (time.time() - b["built"]) / 86400
+    ok = age < 60 and len(month) >= 15
+    return ok, f"{len(month)} gauges with flow statistics on the site, rebuilt {age:.0f} days ago"
 
 
 def nws():
     good = 0
     for lid in NWS[:3]:
         g = json.loads(get(f"https://api.water.noaa.gov/nwps/v1/gauges/{lid}"))
-        if (g.get("flood") or {}).get("categories"): good += 1
+        fc = json.loads(get(f"https://api.water.noaa.gov/nwps/v1/gauges/{lid}/stageflow/forecast"))
+        if (g.get("flood") or {}).get("categories") and "data" in fc: good += 1
     return good == min(3, len(NWS)), f"{good} of {min(3, len(NWS))} sampled NOAA flood gauges answered"
 
 

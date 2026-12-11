@@ -16,6 +16,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Refresh flow statistics (docs/stats, monthly)
+        continue-on-error: true
+        run: python tools/build_stats.py --if-old
       - name: Check the site and its data sources
         id: check
         continue-on-error: true
@@ -24,7 +27,7 @@ jobs:
         run: |
           git config user.name "etowah-live-check"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/status.json
+          git add docs/status.json docs/stats
           git commit -m "Weekly check: $(python -c 'import json;print(json.load(open("docs/status.json"))["summary"])')" || echo "no change"
           git push
       - name: Fail (and email) if a check failed
